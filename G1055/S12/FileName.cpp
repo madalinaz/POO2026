@@ -71,6 +71,7 @@ public:
     ~Angajat() {
         cout << "\n~Angajat()";
         delete[] this->salarii;
+        this->salarii = nullptr;
     }
 
     string getNume() { return this->nume; }
@@ -92,12 +93,26 @@ public:
 
 
 class Manager : public Angajat {               
-    float bonusLunar;
-    int nrSubordonati;
-    string* subordonati;                       
+    float bonusLunar =0;
+    int nrSubordonati =0;
+    string* subordonati =nullptr;    
 
 public:
- 
+    Manager() {
+        cout << "\nManager()";
+    }
+
+    Manager(int _marca, string _nume, int _nrLuni, float* _salarii, float _bonusLunar, int _nrSubordonati, string* _subordonati):Angajat(_marca,_nume,_nrLuni, _salarii) {
+        cout << "\nManager(toti param)";
+        this->bonusLunar = _bonusLunar;
+        if (_nrSubordonati > 0 && _subordonati != nullptr) {
+            this->nrSubordonati = _nrSubordonati;
+            this->subordonati = new string[this->nrSubordonati];
+            for (int i = 0; i < this->nrSubordonati; i++) {
+                this->subordonati[i] = _subordonati[i];
+            }
+        }
+    }
 };
 
 int main() {
@@ -105,6 +120,10 @@ int main() {
     string echipa[] = { "Ana", "Ion" };
 
     cout << "\n===== ordinea constructorilor =====";
+    Angajat a1(123, "Gigel", 3, salarii);
+    cout << a1;
+    Manager m1(123, "Gigel", 3, salarii, 1000, 2, echipa);
+
 
     cout << "\n\n===== copiere si atribuire =====";
 
