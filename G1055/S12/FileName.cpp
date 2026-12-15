@@ -50,6 +50,7 @@ public:
     }
 
     Angajat& operator=(const Angajat& a) {
+        cout << "\noperator= (Angajat)";
         if (this != &a) {
             delete[] this->salarii;
             //marca este constanta si nu se copiaza
@@ -113,6 +114,76 @@ public:
             }
         }
     }
+
+    Manager(Angajat _a, float _bonusLunar, int _nrSubordonati, string* _subordonati):Angajat(_a) {
+        cout << "\nManager(Angajat + restul param)";
+        this->bonusLunar = _bonusLunar;
+        if (_nrSubordonati > 0 && _subordonati != nullptr) {
+            this->nrSubordonati = _nrSubordonati;
+            this->subordonati = new string[this->nrSubordonati];
+            for (int i = 0; i < this->nrSubordonati; i++) {
+                this->subordonati[i] = _subordonati[i];
+            }
+        }
+    }
+
+    Manager(const Manager& m):Angajat(m) {
+        cout << "\nManager(const Manager& m)";
+        this->bonusLunar = m.bonusLunar;
+        if (m.nrSubordonati > 0 && m.subordonati != nullptr) {
+            this->nrSubordonati = m.nrSubordonati;
+            this->subordonati = new string[this->nrSubordonati];
+            for (int i = 0; i < this->nrSubordonati; i++) {
+                this->subordonati[i] = m.subordonati[i];
+            }
+        }
+    }
+
+    Manager& operator=(const Manager& m) {
+        cout << "\noperator= (Manager)";
+        if (this!=&m) {
+            Angajat::operator=(m);//upcast implicit
+            delete[] this->subordonati;
+            this->subordonati = nullptr;
+            this->bonusLunar = m.bonusLunar;
+            if (m.nrSubordonati > 0 && m.subordonati != nullptr) {
+                this->nrSubordonati = m.nrSubordonati;
+                this->subordonati = new string[this->nrSubordonati];
+                for (int i = 0; i < this->nrSubordonati; i++) {
+                    this->subordonati[i] = m.subordonati[i];
+                }
+            }
+            else {
+                this->nrSubordonati = 0;
+                this->subordonati = nullptr;
+            }
+        }
+        return *this;
+    }
+
+    ~Manager() {
+        cout << "\n~Manager()";
+        delete[] this->subordonati;
+        this->subordonati = nullptr;
+    }
+
+    friend ostream& operator<<(ostream& out, const Manager& m) {
+        out << (Angajat&)m;//cast explicit prin referinta la Angajat
+        out << "\nBonus lunar: " << m.bonusLunar;
+        out << ", nr subordonati: " << m.nrSubordonati;
+        out << ", subordonati: ";
+        for (int i = 0; i < m.nrSubordonati; i++) {
+            out << m.subordonati[i] << " ";
+        }
+        return out;
+    }
+
+    float venitTotal() {
+        float venit = 0;
+        venit = Angajat::venitTotal();
+        venit += this->bonusLunar * this->nrLuni;
+        return venit;
+    }
 };
 
 int main() {
@@ -123,13 +194,49 @@ int main() {
     Angajat a1(123, "Gigel", 3, salarii);
     cout << a1;
     Manager m1(123, "Gigel", 3, salarii, 1000, 2, echipa);
-
+    Manager m2(a1, 1000, 2, echipa);
+    Manager m3;
 
     cout << "\n\n===== copiere si atribuire =====";
+    Manager m4 = m2;
+    m3 = m2;
+
+    cout << "\n\n===== operator<< =====";
+    cout << m3;
 
     cout << "\n\n===== redefinire calcul salariu =====";
+    cout << "\nAfisare nume: " << m3.getNume();
 
-    cout << "\n\n===== upcasting =====";
+    cout << "\nVenit total angajat: " << a1.venitTotal();
+    cout << "\nVenit total manager: " << m3.venitTotal();
+    Angajat a2 = m3;
+    cout << "\nVenit total angajat din fost manager: " << a2.venitTotal();
+
+    cout << "\n\n===== Colectie de Angajati =====";
+    Angajat colectie[10];
+    int nrAngajati = 3;
+    //2 angajati + 1 manager
+    colectie[0] = a1;
+    colectie[1] = a2;
+    colectie[2] = m3;
+
+    //care este fondul de salarii necesar pentru toti angajatii?
+    float fondSalarii = 0;
+    for (int i = 0; i < nrAngajati; i++) {
+        fondSalarii += colectie[i].venitTotal();
+    }
+    cout << "\nFond salarii obiecte: " << fondSalarii;
+
+    cout << "\n\n===== Colectie de Angajati* =====";
+    Angajat* colectieP[10];
+    colectieP[0] = &a1;
+    colectieP[1] = &a2;
+    colectieP[2] = &m3;
+    fondSalarii = 0;
+    for (int i = 0; i < nrAngajati; i++) {
+        fondSalarii += colectieP[i]->venitTotal();
+    }
+    cout << "\nFond salarii pointeri: " << fondSalarii;
 
     cout << "\n\n===== Distrugere (ordine inversa) =====";
     return 0;
